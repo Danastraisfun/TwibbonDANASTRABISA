@@ -764,17 +764,6 @@ button {
   color: var(--hof-green);
 }
 
-.section-intro__title::after {
-  content: '';
-  display: block;
-  width: 180px;
-  max-width: 60%;
-  height: 4px;
-  margin: 6px auto 0;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #ff7a00 0%, #ffb400 70%, transparent 100%);
-}
-
 .section-intro__heading-row .section-intro__title {
   margin-bottom: 0;
 }
