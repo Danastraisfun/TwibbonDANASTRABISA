@@ -756,7 +756,7 @@ button {
 .section-intro__title {
   margin: 0 0 6px;
   font-family: var(--font-display);
-  font-size: clamp(23px, 2.2vw, 31px);
+  font-size: clamp(25px, 2.4vw, 36px);
   font-weight: 800;
   font-style: italic;
   line-height: 1.15;
@@ -770,7 +770,7 @@ button {
 
 .section-intro__subtitle {
   margin: 0;
-  font-size: 15px;
+  font-size: clamp(14.5px, 1.05vw, 17px);
   color: var(--hof-muted);
 }
 
@@ -1042,13 +1042,13 @@ button {
   display: flex;
   justify-content: center;
   align-items: stretch;
-  gap: clamp(12px, 1.4vw, 22px);
+  gap: clamp(16px, 1.8vw, 28px);
   margin-inline: auto;
 }
 
 .frame-card {
   position: relative;
-  width: clamp(142px, min(12.5vw, 27vh), 205px);
+  width: clamp(170px, min(16.5vw, 31vh), 255px);
   display: flex;
   flex-direction: column;
   background: var(--hof-surface);
