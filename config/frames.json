@@ -1,0 +1,52 @@
+[
+  {
+    "id": "frame-05",
+    "label": "Frame 1",
+    "src": "./assets/frames/frame-05.png",
+    "thumb": "./assets/frames/thumbs/frame-05.webp",
+    "src4x5": "./assets/frames/4x5/frame-05.png",
+    "width": 1080,
+    "height": 1920,
+    "enabled": true
+  },
+  {
+    "id": "frame-01",
+    "label": "Frame 2",
+    "src": "./assets/frames/frame-01.png",
+    "thumb": "./assets/frames/thumbs/frame-01.webp",
+    "src4x5": "./assets/frames/4x5/frame-01.png",
+    "width": 1080,
+    "height": 1920,
+    "enabled": true
+  },
+  {
+    "id": "frame-02",
+    "label": "Frame 3",
+    "src": "./assets/frames/frame-02.png",
+    "thumb": "./assets/frames/thumbs/frame-02.webp",
+    "src4x5": "./assets/frames/4x5/frame-02.png",
+    "width": 1080,
+    "height": 1920,
+    "enabled": true
+  },
+  {
+    "id": "frame-03",
+    "label": "Frame 4",
+    "src": "./assets/frames/frame-03.png",
+    "thumb": "./assets/frames/thumbs/frame-03.webp",
+    "src4x5": "./assets/frames/4x5/frame-03.png",
+    "width": 1080,
+    "height": 1920,
+    "enabled": true
+  },
+  {
+    "id": "frame-04",
+    "label": "Frame 5",
+    "src": "./assets/frames/frame-04.png",
+    "thumb": "./assets/frames/thumbs/frame-04.webp",
+    "src4x5": "./assets/frames/4x5/frame-04.png",
+    "width": 1080,
+    "height": 1920,
+    "enabled": true
+  }
+]
