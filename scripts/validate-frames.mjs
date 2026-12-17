@@ -122,7 +122,7 @@ function main() {
   const frames = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
   let allPassed = true;
 
-  console.log('\nValidasi Template Frame — Pra Hall of Fame 2026\n' + '='.repeat(52));
+  console.log('\nValidasi Template Frame — KICK OFF DANASTRA BISA 2027\n' + '='.repeat(56));
 
   for (const frame of frames) {
     const cleanRel = String(frame.src || '').split('?')[0].replace(/^\.\//, '');

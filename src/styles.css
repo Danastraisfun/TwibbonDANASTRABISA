@@ -1,17 +1,16 @@
 /* ==========================================================================
-   PRA HALL OF FAME 2026 — TWIBBON STUDIO
-   Sundanese Heritage · Indonesian Vintage Festival Design System
-   Official Palette & Typography aligned with HOF 2027 Brand Guide
+   KICK OFF DANASTRA BISA 2027 — TWIBBON STUDIO
+   Dynamic Navy, Cyan & Vibrant Orange-Amber Design System
    ========================================================================== */
 
 @font-face {
-  font-family: 'Hometown';
-  src: url('../assets/fonts/Hometown.ttf') format('truetype');
+  font-family: 'MeproExoren';
+  src: url('../assets/fonts/MeproExorenTrialRegular.ttf') format('truetype');
   font-weight: 400 900;
   font-style: normal;
   font-display: swap;
-  /* Restrict to glyphs present in Hometown.ttf so &, -, · cleanly fall back */
-  unicode-range: U+0020-0023, U+0027, U+002A, U+002C, U+002E-003B, U+003F, U+0041-005A, U+005C, U+0061-007A;
+  /* Trial font only has A-Z, a-z, space; symbols & digits fall back to Montserrat */
+  unicode-range: U+0020, U+0041-005A, U+0061-007A;
 }
 
 @font-face {
@@ -33,39 +32,39 @@
 }
 
 :root {
-  /* Official HOF 2027 Color Palette (sampled directly from HOF 2027.pdf) */
-  --hof-green: #074733;
-  --hof-green-dark: #043526;
-  --hof-green-deep: #012F1B;
-  --hof-maroon: #891525;
-  --hof-maroon-hover: #6D0F1D;
-  --hof-maroon-deep: #5B1614;
-  --hof-gold: #F9B747;
-  --hof-gold-bright: #FAC558;
-  --hof-gold-deep: #C47C12;
-  --hof-sun: #F29105;
-  --hof-cream-gold: #FBE8B2;
-  --hof-cream: #F9EBD2;
-  --hof-cream-bg: #FBF4E5;
-  --hof-surface: #FFFDF8;
-  --hof-ink: #0F2E24;
-  --hof-muted: #465B52;
-  --hof-border: #DEC69B;
-  --hof-border-soft: #EDE0C7;
-  --hof-success: #1D6644;
-  --hof-success-bg: #E8F4ED;
-  --hof-danger: #9B1C2E;
-  --hof-danger-bg: #FDF0F2;
-  --hof-warning-ink: #6A3F06;
-  --hof-warning-bg: #FFF4D6;
+  /* KICK OFF DANASTRA BISA 2027 Color Palette */
+  --hof-green: #082f73;
+  --hof-green-dark: #041e5b;
+  --hof-green-deep: #02123a;
+  --hof-maroon: #ff7a00;
+  --hof-maroon-hover: #e56a00;
+  --hof-maroon-deep: #b84e00;
+  --hof-gold: #ffb400;
+  --hof-gold-bright: #ffd166;
+  --hof-gold-deep: #d97706;
+  --hof-sun: #00a8ff;
+  --hof-cream-gold: #ffffff;
+  --hof-cream: #eaf2ff;
+  --hof-cream-bg: #041c54;
+  --hof-surface: #ffffff;
+  --hof-ink: #082259;
+  --hof-muted: #4e6388;
+  --hof-border: #cedbf0;
+  --hof-border-soft: #e6eefc;
+  --hof-success: #0d7a5f;
+  --hof-success-bg: #e6f7f2;
+  --hof-danger: #c81e32;
+  --hof-danger-bg: #fdf0f2;
+  --hof-warning-ink: #6a3f06;
+  --hof-warning-bg: #fff4d6;
 
   /* Geometry & Elevation */
-  --radius-card: 16px;
+  --radius-card: 18px;
   --radius-button: 12px;
   --radius-sm: 10px;
   --radius-pill: 999px;
-  --shadow-card: 0 4px 14px rgba(15, 46, 36, 0.08);
-  --shadow-selected: 0 6px 18px rgba(137, 21, 37, 0.18);
+  --shadow-card: 0 6px 18px rgba(4, 24, 72, 0.08);
+  --shadow-selected: 0 8px 22px rgba(255, 122, 0, 0.24);
 
   /* Spacing Scale */
   --space-1: 4px;
@@ -76,8 +75,8 @@
   --space-8: 32px;
 
   /* Official Brand Typography */
-  --font-display: 'Hometown', Georgia, 'Times New Roman', serif;
-  --font-brand: 'Yakarta', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'MeproExoren', 'Montserrat', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-brand: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
   --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
 
   /* Transitions */
@@ -183,25 +182,26 @@ button {
 }
 
 /* ==========================================================================
-   TOP CHECKERBOARD & COMPACT EMERALD STUDIO TOP BAR
+   TOP RACING ACCENT & NAVY STUDIO TOP BAR
    ========================================================================== */
 .heritage-checkerboard {
   position: relative;
   z-index: 6;
-  height: 11px;
+  height: 5px;
   width: 100%;
   flex-shrink: 0;
-  background-image: url('../assets/decorations/09_border_kotak.png');
-  background-repeat: repeat-x;
-  background-size: auto 11px;
+  background: linear-gradient(90deg, #00a8ff 0%, #0a49b8 35%, #ff7a00 70%, #ffb400 100%);
 }
 
 .topbar {
   position: relative;
   z-index: 5;
-  background: linear-gradient(180deg, #043626 0%, var(--hof-green) 100%);
-  border-bottom: 2px solid var(--hof-gold);
-  box-shadow: 0 2px 10px rgba(4, 38, 26, 0.16);
+  background:
+    radial-gradient(ellipse at 72% 110%, rgba(255, 138, 0, 0.32) 0%, transparent 45%),
+    radial-gradient(ellipse at 65% 20%, rgba(0, 168, 255, 0.25) 0%, transparent 50%),
+    linear-gradient(105deg, #021440 0%, #072f82 55%, #031a52 100%);
+  border-bottom: 2.5px solid #ffb400;
+  box-shadow: 0 4px 16px rgba(2, 14, 48, 0.28);
 }
 
 .topbar__inner {
@@ -237,14 +237,22 @@ button {
   flex-shrink: 0;
 }
 
+.topbar__logo--event {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+
 .topbar__logo--hof-mobile {
   display: none;
 }
 
 .topbar__sep {
   width: 1px;
-  height: 26px;
-  background: rgba(249, 183, 71, 0.5);
+  height: 28px;
+  background: rgba(255, 255, 255, 0.35);
   flex-shrink: 0;
 }
 
@@ -252,21 +260,21 @@ button {
   min-width: 0;
 }
 
-/* Official HOF 2027 Graphic Style for Header — Proportional Size + Maroon Stroke + Gold Rim */
+/* KICK OFF DANASTRA BISA 2027 Header Style */
 .hero__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(17px, 1.45vw, 22px);
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: 0.025em;
-  color: var(--hof-cream-gold);
-  -webkit-text-stroke: 5px var(--hof-maroon);
-  paint-order: stroke fill;
-  text-shadow:
-    0 0 2px var(--hof-gold),
-    0 0 3px rgba(249, 183, 71, 0.65),
-    0 1.5px 0 var(--hof-maroon-deep);
+  font-size: clamp(14px, 1.3vw, 19px);
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 12, 42, 0.55);
+}
+
+.hero__title-accent {
+  color: #ffb400;
 }
 
 .topbar__actions {
@@ -308,21 +316,23 @@ button {
   display: inline-flex;
   align-items: center;
   min-height: 36px;
-  padding: 5px 13px;
+  padding: 5px 15px;
   border-radius: var(--radius-pill);
-  background: var(--hof-maroon);
-  border: 1px solid var(--hof-gold);
-  color: var(--hof-cream-gold);
+  background: linear-gradient(90deg, #ff7a00 0%, #ffa800 100%);
+  border: 1px solid rgba(255, 220, 140, 0.65);
+  color: #ffffff;
   font-family: var(--font-brand);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   text-decoration: none;
-  transition: background-color var(--ease-ui);
+  box-shadow: 0 3px 10px rgba(255, 122, 0, 0.35);
+  transition: transform var(--ease-ui), box-shadow var(--ease-ui);
 }
 
 .topbar__ig-pill:hover {
-  background: var(--hof-maroon-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(255, 122, 0, 0.45);
 }
 
 .topbar__menu-btn {
@@ -453,20 +463,22 @@ button {
 .studio-body {
   flex: 1 0 auto;
   width: 100%;
+  background: linear-gradient(180deg, #05266e 0%, #02133d 100%);
   max-width: none;
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
   min-height: 0;
 }
 
-/* Left Heritage Sidebar */
+/* Left Navy Studio Sidebar */
 .studio-sidebar {
   position: relative;
   display: flex;
   flex-direction: column;
   padding: 20px 16px 0;
-  background: linear-gradient(180deg, #FDF9F0 0%, #F7ECDA 100%);
-  border-right: 1px solid rgba(15, 46, 36, 0.12);
+  background:
+    radial-gradient(circle at 20% 85%, rgba(0, 168, 255, 0.22) 0%, transparent 50%),
+    linear-gradient(180deg, #062a78 0%, #021440 100%);
   overflow: hidden;
 }
 
@@ -479,10 +491,10 @@ button {
 }
 
 .sidebar-brand__logo {
-  width: 176px;
+  width: 158px;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 3px 8px rgba(7, 56, 44, 0.18));
+  filter: drop-shadow(0 4px 12px rgba(0, 10, 36, 0.45));
 }
 
 .sidebar-nav {
@@ -490,7 +502,7 @@ button {
   z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .sidebar-nav__item {
@@ -498,12 +510,12 @@ button {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 42px;
-  padding: 8px 14px;
-  border-radius: 11px;
+  min-height: 44px;
+  padding: 9px 14px;
+  border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--hof-ink);
+  color: rgba(255, 255, 255, 0.9);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -523,14 +535,15 @@ button {
 }
 
 .sidebar-nav__item:hover:not(:disabled):not(.is-active) {
-  background: rgba(255, 253, 248, 0.85);
-  border-color: rgba(15, 46, 36, 0.1);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
 }
 
 .sidebar-nav__item.is-active {
-  background: var(--hof-maroon);
-  color: var(--hof-surface);
-  box-shadow: 0 3px 10px rgba(137, 21, 37, 0.22);
+  background: linear-gradient(90deg, #ff7a00 0%, #ffb300 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(255, 122, 0, 0.4);
 }
 
 .sidebar-nav__item:disabled {
@@ -538,30 +551,28 @@ button {
   cursor: not-allowed;
 }
 
-/* Bottom Scenic Sundanese Artwork inside Sidebar (full width, unclipped) */
+/* Bottom Racing Accent inside Sidebar */
 .sidebar-scenic {
   position: relative;
   margin-top: auto;
   margin-inline: -16px;
-  padding-top: 12px;
+  height: 110px;
   pointer-events: none;
-  line-height: 0;
+  background:
+    linear-gradient(155deg, transparent 52%, rgba(0, 168, 255, 0.35) 52.5%, rgba(0, 168, 255, 0.35) 64%, transparent 64.5%),
+    linear-gradient(162deg, transparent 62%, #ffb400 62.5%, #ff7a00 78%, transparent 78.5%);
 }
 
-.sidebar-scenic__art {
-  width: 100%;
-  height: auto;
-  display: block;
-  object-fit: contain;
-}
-
-/* Main Workspace (full width) */
+/* Main Workspace (rounded white card over navy studio frame) */
 .studio-workspace {
   position: relative;
-  padding: 16px 36px 22px;
+  padding: 20px 36px 26px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  background: #ffffff;
+  border-radius: 26px 0 0 0;
+  box-shadow: -6px 0 28px rgba(2, 14, 48, 0.28);
 }
 
 .workspace-decor {
@@ -569,35 +580,9 @@ button {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-}
-
-.workspace-decor__cloud-left {
-  position: absolute;
-  top: 12px;
-  left: 24px;
-  width: 118px;
-  opacity: 0.55;
-}
-
-.workspace-decor__cloud-right {
-  position: absolute;
-  top: 12px;
-  right: 24px;
-  width: 118px;
-  transform: scaleX(-1);
-  opacity: 0.55;
-}
-
-.workspace-decor__mobile-scenic {
-  display: none;
-}
-
-.workspace-decor__corner-right {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 132px;
-  opacity: 0.92;
+  background:
+    radial-gradient(circle at 98% 98%, rgba(0, 168, 255, 0.08) 0%, transparent 26%),
+    radial-gradient(circle at 2% 98%, rgba(255, 122, 0, 0.06) 0%, transparent 22%);
 }
 
 /* ==========================================================================
@@ -769,13 +754,25 @@ button {
 }
 
 .section-intro__title {
-  margin: 0 0 4px;
+  margin: 0 0 6px;
   font-family: var(--font-display);
-  font-size: clamp(23px, 2.1vw, 30px);
-  font-weight: 400;
+  font-size: clamp(23px, 2.2vw, 31px);
+  font-weight: 800;
+  font-style: italic;
   line-height: 1.15;
-  letter-spacing: 0.025em;
+  letter-spacing: -0.015em;
   color: var(--hof-green);
+}
+
+.section-intro__title::after {
+  content: '';
+  display: block;
+  width: 180px;
+  max-width: 60%;
+  height: 4px;
+  margin: 6px auto 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff7a00 0%, #ffb400 70%, transparent 100%);
 }
 
 .section-intro__heading-row .section-intro__title {
@@ -898,17 +895,17 @@ button {
 }
 
 .btn--primary {
-  background: var(--hof-maroon);
-  color: var(--hof-surface);
-  border-color: var(--hof-maroon);
-  box-shadow: 0 4px 12px rgba(137, 21, 37, 0.22);
+  background: linear-gradient(90deg, #ff7a00 0%, #ffa800 100%);
+  color: #ffffff;
+  border-color: #ff8c00;
+  box-shadow: 0 6px 16px rgba(255, 122, 0, 0.30);
 }
 
 .btn--primary:hover:not(:disabled) {
-  background: var(--hof-maroon-hover);
-  border-color: var(--hof-maroon-hover);
+  background: linear-gradient(90deg, #e86d00 0%, #f59c00 100%);
+  border-color: #e86d00;
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(137, 21, 37, 0.28);
+  box-shadow: 0 8px 20px rgba(255, 122, 0, 0.38);
 }
 
 .btn--primary:active:not(:disabled) {
@@ -916,11 +913,27 @@ button {
 }
 
 .btn--primary:disabled {
-  background: #C9B9AA;
-  border-color: #C9B9AA;
-  color: #FAF6EE;
+  background: #cbd5e1;
+  border-color: #cbd5e1;
+  color: #ffffff;
   box-shadow: none;
   cursor: not-allowed;
+}
+
+.stage-ratio-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-pill);
+  background: var(--hof-cream);
+  color: var(--hof-green);
+}
+
+.stage-ratio-pill svg {
+  width: 16px;
+  height: 16px;
 }
 
 .btn--secondary {
@@ -1616,7 +1629,7 @@ button {
   padding: 6px 8px;
   border-radius: 10px;
   border: 1.5px solid var(--hof-border);
-  background: var(--hof-cream-bg);
+  background: #f4f7fd;
   color: var(--hof-ink);
   transition: border-color var(--ease-ui), box-shadow var(--ease-ui), transform var(--ease-ui);
 }
@@ -2301,9 +2314,9 @@ button {
 
 .source-choice-btn:hover {
   transform: translateY(-1px);
-  border-color: var(--hof-green);
-  background: var(--hof-surface);
-  box-shadow: 0 8px 18px rgba(7, 71, 51, 0.1);
+  border-color: var(--hof-gold);
+  background: var(--hof-green);
+  box-shadow: 0 8px 18px rgba(4, 28, 84, 0.24);
 }
 
 .source-choice-btn__icon {
@@ -2339,12 +2352,12 @@ button {
 .source-choice-btn__title {
   font-size: 15.5px;
   font-weight: 700;
-  color: var(--hof-ink);
+  color: #ffffff;
 }
 
 .source-choice-btn__desc {
   font-size: 12.5px;
-  color: var(--hof-muted);
+  color: rgba(255, 255, 255, 0.84);
 }
 
 .camera-dialog__viewport {
@@ -2520,6 +2533,7 @@ button {
 
   .topbar__logo--fifgroup,
   .topbar__logo--danastra,
+  .topbar__logo--event,
   .topbar__sep {
     display: none;
   }
@@ -2562,10 +2576,12 @@ button {
   }
 
   .hero__title {
-    font-size: clamp(12px, 3.25vw, 15.5px);
-    font-weight: 700;
-    -webkit-text-stroke: 3.5px var(--hof-maroon);
+    font-size: clamp(10.5px, 2.9vw, 14px);
+    font-weight: 800;
+    -webkit-text-stroke: 0;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .studio-body {
@@ -3012,12 +3028,6 @@ button {
   .frame-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
-  }
-
-  .frame-card:nth-child(3) {
-    grid-column: 1 / -1;
-    max-width: 52%;
-    margin-inline: auto;
   }
 
   .share-actions__grid {

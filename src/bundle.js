@@ -1,4 +1,4 @@
-/*! Pra Hall of Fame 2026 — Twibbon Studio (Classic Bundle for HTTP & file://) */
+/*! KICK OFF DANASTRA BISA 2027 — Twibbon Studio (Classic Bundle for HTTP & file://) */
 (function () {
   'use strict';
 
@@ -11,13 +11,12 @@
 
 const CANVAS_WIDTH = 1080;
 const CANVAS_HEIGHT = 1920;
-const CANVAS_HEIGHT_4X5 = 1350;
-const MASK_SCALE = 10; // 108 × 192 (or 108 × 135) analysis grid
+const MASK_SCALE = 10; // 108 × 192 analysis grid
 
-function getCanvasDimensions(ratio = '9x16') {
+function getCanvasDimensions() {
   return {
     width: CANVAS_WIDTH,
-    height: ratio === '4x5' ? CANVAS_HEIGHT_4X5 : CANVAS_HEIGHT,
+    height: CANVAS_HEIGHT,
   };
 }
 
@@ -33,56 +32,16 @@ const POS_Y_MAX = CANVAS_HEIGHT * 2;
 const MAX_ALLOWED_UNCOVERED_RATIO = 0.004; // 0.4% tolerance for hairline anti-aliasing
 
 /**
- * Maroon card bounding box for Frame 4 (1080 × 1920):
- * Outside this box renders Black & White; inside cutout renders Full Color.
+ * Editable pill text coordinates for Frame 1 (1080 × 1920).
  */
-const FRAME_4_COLOR_BOX = { x: 38, y: 384, width: 1008, height: 1157 };
-const FRAME_4_COLOR_BOX_4X5 = { x: 127, y: 203, width: 823, height: 945 };
-
-/**
- * Editable badge text coordinates for Frame 5 (1080 × 1920 & 1080 × 1350).
- */
-const FRAME_5_BADGES = {
-  line1: { x: 540, y: 1468, maxWidth: 700, fontSize: 42, minFontSize: 22, color: '#881326' },
-  line2: { x: 540, y: 1578, maxWidth: 560, fontSize: 28, minFontSize: 16, color: '#074735' },
+const FRAME_1_TEXT_BOX = {
+  x: 437,
+  y: 1634,
+  maxWidth: 550,
+  fontSize: 82,
+  minFontSize: 28,
+  color: '#082f73',
 };
-const FRAME_5_BADGES_4X5 = {
-  line1: { x: 540, y: 1053, maxWidth: 700, fontSize: 40, minFontSize: 22, color: '#881326' },
-  line2: { x: 540, y: 1131, maxWidth: 560, fontSize: 26, minFontSize: 16, color: '#074735' },
-};
-
-/**
- * Exact 4 photo window slots for Frame 3 (9:16 & 4:5 logical coordinates).
- * Each box includes a 6px bleed under the opaque frame border.
- */
-const FRAME_3_SLOTS = [
-  { id: 0, label: 'Foto 1', x: 66, y: 418, width: 456, height: 528 },
-  { id: 1, label: 'Foto 2', x: 558, y: 150, width: 456, height: 572 },
-  { id: 2, label: 'Foto 3', x: 66, y: 974, width: 456, height: 508 },
-  { id: 3, label: 'Foto 4', x: 558, y: 754, width: 456, height: 572 },
-];
-const FRAME_3_SLOTS_4X5 = [
-  { id: 0, label: 'Foto 1', x: 110, y: 294, width: 413, height: 311 },
-  { id: 1, label: 'Foto 2', x: 562, y: 129, width: 411, height: 369 },
-  { id: 2, label: 'Foto 3', x: 108, y: 633, width: 414, height: 312 },
-  { id: 3, label: 'Foto 4', x: 560, y: 527, width: 413, height: 341 },
-];
-
-function createDefaultSlotTransform(slot) {
-  return {
-    x: slot.x + slot.width / 2,
-    y: slot.y + slot.height / 2,
-    zoom: 1,
-    rotationDeg: 0,
-    flipX: false,
-    flipY: false,
-  };
-}
-
-function getSlotPhotoScale(photo, slot, zoom) {
-  const baseScale = Math.max(slot.width / photo.width, slot.height / photo.height);
-  return baseScale * zoom;
-}
 
 function createDefaultTransform(canvasWidth = CANVAS_WIDTH, canvasHeight = CANVAS_HEIGHT) {
   return {
@@ -126,36 +85,57 @@ function getPhotoScale(photo, zoom, canvasWidth = CANVAS_WIDTH, canvasHeight = C
 }
 
 /**
+ * Render custom user text inside Frame 1's bottom white pill:
+ * Letters/spaces use MeproExoren; symbols & digits use Montserrat.
+ */
+function renderFrame1Text(ctx, text, cfg = FRAME_1_TEXT_BOX) {
+  const clean = typeof text === 'string' ? text.trim() : '';
+  if (!clean) return;
+
+  const segments = clean.match(/[A-Za-z ]+|[^A-Za-z ]+/g) || [clean];
+  const getFont = (seg, size) =>
+    /^[A-Za-z ]+$/.test(seg)
+      ? `700 ${size}px "MeproExoren", "Montserrat", sans-serif`
+      : `800 ${size}px "Montserrat", "Plus Jakarta Sans", system-ui, sans-serif`;
+
+  const measureTotalWidth = (size) => {
+    let total = 0;
+    for (const seg of segments) {
+      ctx.font = getFont(seg, size);
+      total += ctx.measureText(seg).width;
+    }
+    return total;
+  };
+
+  let size = cfg.fontSize;
+  ctx.save();
+  ctx.fillStyle = cfg.color;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+
+  while (size > cfg.minFontSize && measureTotalWidth(size) > cfg.maxWidth) {
+    size -= 2;
+  }
+
+  const totalWidth = measureTotalWidth(size);
+  const scaleX = totalWidth > cfg.maxWidth ? cfg.maxWidth / totalWidth : 1;
+  ctx.translate(cfg.x, cfg.y);
+  ctx.scale(scaleX, 1);
+
+  let cursorX = -totalWidth / 2;
+  for (const seg of segments) {
+    ctx.font = getFont(seg, size);
+    ctx.fillText(seg, cursorX, 0);
+    cursorX += ctx.measureText(seg).width;
+  }
+  ctx.restore();
+}
+
+/**
  * Render photo behind fixed frame onto a CanvasRenderingContext2D.
  * No checkerboard, no UI overlays, no watermarks — pure artwork composition.
  */
-function renderFrameBadgeText(ctx, badgeText, badgeConfig = FRAME_5_BADGES) {
-  if (!badgeText) return;
-  const entries = [
-    { text: (badgeText.line1 || '').trim(), cfg: badgeConfig.line1, weight: '800' },
-    { text: (badgeText.line2 || '').trim(), cfg: badgeConfig.line2, weight: '700' },
-  ];
-
-  for (const item of entries) {
-    if (!item.text) continue;
-    const { cfg, weight } = item;
-    let size = cfg.fontSize;
-    ctx.save();
-    ctx.fillStyle = cfg.color;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    while (size > cfg.minFontSize) {
-      ctx.font = `${weight} ${size}px "Yakarta", "Plus Jakarta Sans", system-ui, sans-serif`;
-      if (ctx.measureText(item.text).width <= cfg.maxWidth) break;
-      size -= 2;
-    }
-    ctx.font = `${weight} ${size}px "Yakarta", "Plus Jakarta Sans", system-ui, sans-serif`;
-    ctx.fillText(item.text, cfg.x, cfg.y, cfg.maxWidth);
-    ctx.restore();
-  }
-}
-
-function renderComposition(ctx, photo, frameImage, transform, badgeText = null, canvasDims = null) {
+function renderComposition(ctx, photo, frameImage, transform, frame1Text = '', canvasDims = null) {
   const cw = canvasDims?.width || CANVAS_WIDTH;
   const ch = canvasDims?.height || CANVAS_HEIGHT;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -178,196 +158,8 @@ function renderComposition(ctx, photo, frameImage, transform, badgeText = null, 
   if (frameImage) {
     ctx.drawImage(frameImage, 0, 0, cw, ch);
   }
-  if (badgeText) {
-    const badgeCfg = ch === CANVAS_HEIGHT_4X5 ? FRAME_5_BADGES_4X5 : FRAME_5_BADGES;
-    renderFrameBadgeText(ctx, badgeText, badgeCfg);
-  }
-}
-
-/**
- * Lazily build & cache a grayscale canvas copy of the user photo.
- * Uses ctx.filter when supported, with pixel-luminance fallback for older iOS Safari.
- */
-function getGrayscalePhotoSource(photo) {
-  if (!photo || !photo.source) return null;
-  if (photo._grayCanvas) return photo._grayCanvas;
-
-  const gw = photo.width;
-  const gh = photo.height;
-  const grayCanvas = document.createElement('canvas');
-  grayCanvas.width = gw;
-  grayCanvas.height = gh;
-  const gctx = grayCanvas.getContext('2d');
-  if (!gctx) return photo.source;
-
-  gctx.drawImage(photo.source, 0, 0, gw, gh);
-  try {
-    const imgData = gctx.getImageData(0, 0, gw, gh);
-    const d = imgData.data;
-    for (let i = 0; i < d.length; i += 4) {
-      const lum = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
-      d[i] = lum;
-      d[i + 1] = lum;
-      d[i + 2] = lum;
-    }
-    gctx.putImageData(imgData, 0, 0);
-  } catch {
-    if ('filter' in gctx) {
-      gctx.clearRect(0, 0, gw, gh);
-      gctx.filter = 'grayscale(100%)';
-      gctx.drawImage(photo.source, 0, 0, gw, gh);
-      gctx.filter = 'none';
-    }
-  }
-
-  photo._grayCanvas = grayCanvas;
-  return grayCanvas;
-}
-
-/**
- * Render split color/B&W composition (Frame 4):
- * - Outside colorBox: Black & White (grayscale)
- * - Inside colorBox (cutout window): Full Color
- */
-function renderSplitColorComposition(ctx, photo, frameImage, transform, colorBox, badgeText = null, canvasDims = null) {
-  const cw = canvasDims?.width || CANVAS_WIDTH;
-  const ch = canvasDims?.height || CANVAS_HEIGHT;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, cw, ch);
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-
-  if (photo && photo.source) {
-    const s = getPhotoScale(photo, transform.zoom, cw, ch);
-    const rad = (transform.rotationDeg * Math.PI) / 180;
-    const sx = s * (transform.flipX ? -1 : 1);
-    const sy = s * (transform.flipY ? -1 : 1);
-    const graySrc = getGrayscalePhotoSource(photo);
-
-    // Layer 1: Full-canvas Black & White
-    ctx.save();
-    ctx.translate(transform.x, transform.y);
-    ctx.rotate(rad);
-    ctx.scale(sx, sy);
-    ctx.drawImage(graySrc, -photo.width / 2, -photo.height / 2, photo.width, photo.height);
-    ctx.restore();
-
-    // Layer 2: Clipped Full Color inside maroon frame bounds
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(colorBox.x, colorBox.y, colorBox.width, colorBox.height);
-    ctx.clip();
-    ctx.translate(transform.x, transform.y);
-    ctx.rotate(rad);
-    ctx.scale(sx, sy);
-    ctx.drawImage(photo.source, -photo.width / 2, -photo.height / 2, photo.width, photo.height);
-    ctx.restore();
-  }
-
-  if (frameImage) {
-    ctx.drawImage(frameImage, 0, 0, cw, ch);
-  }
-  if (badgeText) {
-    const badgeCfg = ch === CANVAS_HEIGHT_4X5 ? FRAME_5_BADGES_4X5 : FRAME_5_BADGES;
-    renderFrameBadgeText(ctx, badgeText, badgeCfg);
-  }
-}
-
-function drawRoundedRectPath(ctx, x, y, w, h, r) {
-  const radius = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.lineTo(x + w - radius, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
-  ctx.lineTo(x + w, y + h - radius);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-  ctx.lineTo(x + radius, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
-  ctx.lineTo(x, y + radius);
-  ctx.quadraticCurveTo(x, y, x + radius, y);
-  ctx.closePath();
-}
-
-/**
- * Render 4-slot collage (Frame 3): each slot clips its own photo behind the frame.
- * When showGuides is true (live preview only), draws subtle slot labels & active highlight.
- */
-function renderCollageComposition(
-  ctx,
-  slots,
-  frameImage,
-  activeSlotIndex,
-  showGuides,
-  slotDefs = FRAME_3_SLOTS,
-  canvasDims = null,
-) {
-  const cw = canvasDims?.width || CANVAS_WIDTH;
-  const ch = canvasDims?.height || CANVAS_HEIGHT;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, cw, ch);
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-
-  for (let i = 0; i < slotDefs.length; i += 1) {
-    const slot = slotDefs[i];
-    const slotState = slots[i];
-    if (!slotState || !slotState.photo || !slotState.photo.source) continue;
-
-    const { photo, transform } = slotState;
-    const s = getSlotPhotoScale(photo, slot, transform.zoom);
-    const rad = (transform.rotationDeg * Math.PI) / 180;
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(slot.x, slot.y, slot.width, slot.height);
-    ctx.clip();
-
-    ctx.translate(transform.x, transform.y);
-    ctx.rotate(rad);
-    ctx.scale(s * (transform.flipX ? -1 : 1), s * (transform.flipY ? -1 : 1));
-    ctx.drawImage(photo.source, -photo.width / 2, -photo.height / 2, photo.width, photo.height);
-    ctx.restore();
-  }
-
-  if (frameImage) {
-    ctx.drawImage(frameImage, 0, 0, cw, ch);
-  }
-
-  if (showGuides) {
-    for (let i = 0; i < slotDefs.length; i += 1) {
-      const slot = slotDefs[i];
-      const slotState = slots[i];
-      const isActive = i === activeSlotIndex;
-      const isEmpty = !slotState || !slotState.photo;
-
-      if (isEmpty) {
-        ctx.save();
-        ctx.fillStyle = isActive ? 'rgba(7, 71, 51, 0.14)' : 'rgba(255, 244, 222, 0.45)';
-        ctx.fillRect(slot.x + 16, slot.y + 16, slot.width - 32, slot.height - 32);
-
-        const cx = slot.x + slot.width / 2;
-        const cy = slot.y + slot.height / 2;
-        drawRoundedRectPath(ctx, cx - 88, cy - 32, 176, 64, 32);
-        ctx.fillStyle = isActive ? '#074735' : 'rgba(255, 253, 248, 0.94)';
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = isActive ? '#F2B94B' : 'rgba(7, 71, 51, 0.32)';
-        ctx.stroke();
-
-        ctx.fillStyle = isActive ? '#FBE8B2' : '#074735';
-        ctx.font = '700 26px system-ui, -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(`+ ${slot.label}`, cx, cy);
-        ctx.restore();
-      } else if (isActive) {
-        ctx.save();
-        ctx.lineWidth = 7;
-        ctx.strokeStyle = '#F2B94B';
-        ctx.strokeRect(slot.x + 12, slot.y + 12, slot.width - 24, slot.height - 24);
-        ctx.restore();
-      }
-    }
+  if (frame1Text) {
+    renderFrame1Text(ctx, frame1Text);
   }
 }
 
@@ -452,15 +244,7 @@ function dataUrlToBlob(dataUrl) {
 /**
  * Synchronous PNG Blob export (preserves iOS Safari/Chrome user-gesture activation).
  */
-function exportCompositionPngSync(
-  photoOrSlots,
-  frameImage,
-  transform,
-  colorBox = null,
-  badgeText = null,
-  canvasDims = null,
-  slotDefs = FRAME_3_SLOTS,
-) {
+function exportCompositionPngSync(photo, frameImage, transform, frame1Text = '', canvasDims = null) {
   const cw = canvasDims?.width || CANVAS_WIDTH;
   const ch = canvasDims?.height || CANVAS_HEIGHT;
   const exportCanvas = document.createElement('canvas');
@@ -471,13 +255,7 @@ function exportCompositionPngSync(
     throw new Error('Gagal membuat canvas ekspor.');
   }
 
-  if (Array.isArray(photoOrSlots)) {
-    renderCollageComposition(ctx, photoOrSlots, frameImage, -1, false, slotDefs, canvasDims);
-  } else if (colorBox) {
-    renderSplitColorComposition(ctx, photoOrSlots, frameImage, transform, colorBox, badgeText, canvasDims);
-  } else {
-    renderComposition(ctx, photoOrSlots, frameImage, transform, badgeText, canvasDims);
-  }
+  renderComposition(ctx, photo, frameImage, transform, frame1Text, canvasDims);
 
   const dataUrl = exportCanvas.toDataURL('image/png');
   exportCanvas.width = 0;
@@ -492,15 +270,7 @@ function exportCompositionPngSync(
 /**
  * Render final PNG Blob on an isolated offscreen export canvas.
  */
-function exportCompositionPng(
-  photoOrSlots,
-  frameImage,
-  transform,
-  colorBox = null,
-  badgeText = null,
-  canvasDims = null,
-  slotDefs = FRAME_3_SLOTS,
-) {
+function exportCompositionPng(photo, frameImage, transform, frame1Text = '', canvasDims = null) {
   return new Promise((resolve, reject) => {
     try {
       const cw = canvasDims?.width || CANVAS_WIDTH;
@@ -514,13 +284,7 @@ function exportCompositionPng(
         return;
       }
 
-      if (Array.isArray(photoOrSlots)) {
-        renderCollageComposition(ctx, photoOrSlots, frameImage, -1, false, slotDefs, canvasDims);
-      } else if (colorBox) {
-        renderSplitColorComposition(ctx, photoOrSlots, frameImage, transform, colorBox, badgeText, canvasDims);
-      } else {
-        renderComposition(ctx, photoOrSlots, frameImage, transform, badgeText, canvasDims);
-      }
+      renderComposition(ctx, photo, frameImage, transform, frame1Text, canvasDims);
 
       exportCanvas.toBlob(
         (blob) => {
@@ -553,11 +317,9 @@ function exportCompositionPng(
 
 const EXPECTED_WIDTH = CANVAS_WIDTH;
 const EXPECTED_HEIGHT = CANVAS_HEIGHT;
-const EXPECTED_HEIGHT_4X5 = CANVAS_HEIGHT_4X5;
 const MIN_TRANSPARENT_RATIO = 0.03; // At least 3% genuine transparent area for a photo window
 
 let fileBundle9x16Promise = null;
-let fileBundle4x5Promise = null;
 
 function loadFileBundle9x16() {
   if (typeof window !== 'undefined' && window.FILE_PROTOCOL_FRAMES) {
@@ -574,27 +336,11 @@ function loadFileBundle9x16() {
   return fileBundle9x16Promise;
 }
 
-function loadFileBundle4x5() {
-  if (typeof window !== 'undefined' && window.FILE_PROTOCOL_FRAMES_4X5) {
-    return Promise.resolve(window.FILE_PROTOCOL_FRAMES_4X5);
-  }
-  if (fileBundle4x5Promise) return fileBundle4x5Promise;
-  fileBundle4x5Promise = new Promise((resolve) => {
-    const script = document.createElement('script');
-    script.src = './src/bundle-4x5.js';
-    script.onload = () => resolve(window.FILE_PROTOCOL_FRAMES_4X5 || {});
-    script.onerror = () => resolve({});
-    document.head.appendChild(script);
-  });
-  return fileBundle4x5Promise;
-}
-
 const FALLBACK_SLOTS = [
-  { id: 'frame-05', label: 'Frame 1', src: './assets/frames/frame-05.png', thumb: './assets/frames/thumbs/frame-05.webp', src4x5: './assets/frames/4x5/frame-05.png', width: 1080, height: 1920, enabled: true },
-  { id: 'frame-01', label: 'Frame 2', src: './assets/frames/frame-01.png', thumb: './assets/frames/thumbs/frame-01.webp', src4x5: './assets/frames/4x5/frame-01.png', width: 1080, height: 1920, enabled: true },
-  { id: 'frame-02', label: 'Frame 3', src: './assets/frames/frame-02.png', thumb: './assets/frames/thumbs/frame-02.webp', src4x5: './assets/frames/4x5/frame-02.png', width: 1080, height: 1920, enabled: true },
-  { id: 'frame-03', label: 'Frame 4', src: './assets/frames/frame-03.png', thumb: './assets/frames/thumbs/frame-03.webp', src4x5: './assets/frames/4x5/frame-03.png', width: 1080, height: 1920, enabled: true },
-  { id: 'frame-04', label: 'Frame 5', src: './assets/frames/frame-04.png', thumb: './assets/frames/thumbs/frame-04.webp', src4x5: './assets/frames/4x5/frame-04.png', width: 1080, height: 1920, enabled: true },
+  { id: 'frame-01', label: 'Frame 1', src: './assets/frames/frame-01.png', thumb: './assets/frames/thumbs/frame-01.webp', width: 1080, height: 1920, enabled: true },
+  { id: 'frame-02', label: 'Frame 2', src: './assets/frames/frame-02.png', thumb: './assets/frames/thumbs/frame-02.webp', width: 1080, height: 1920, enabled: true },
+  { id: 'frame-03', label: 'Frame 3', src: './assets/frames/frame-03.png', thumb: './assets/frames/thumbs/frame-03.webp', width: 1080, height: 1920, enabled: true },
+  { id: 'frame-04', label: 'Frame 4', src: './assets/frames/frame-04.png', thumb: './assets/frames/thumbs/frame-04.webp', width: 1080, height: 1920, enabled: true },
 ];
 
 /**
@@ -821,8 +567,6 @@ async function loadAndValidateFrames() {
       typeof item?.label === 'string' && item.label.trim() ? item.label.trim() : `Frame ${index + 1}`;
     const src = typeof item?.src === 'string' ? item.src.trim() : '';
     const rawThumb = typeof item?.thumb === 'string' ? item.thumb.trim() : '';
-    const rawSrc4x5 = typeof item?.src4x5 === 'string' ? item.src4x5.trim() : '';
-    const src4x5 = rawSrc4x5 ? resolveAssetUrl(rawSrc4x5) : '';
     const width = Number(item?.width) || EXPECTED_WIDTH;
     const height = Number(item?.height) || EXPECTED_HEIGHT;
     const enabled = item?.enabled !== false;
@@ -833,7 +577,6 @@ async function loadAndValidateFrames() {
         label,
         src,
         thumbSrc: '',
-        src4x5,
         width,
         height,
         enabled: false,
@@ -842,9 +585,6 @@ async function loadAndValidateFrames() {
         image: null,
         mask: null,
         _loading9x16: null,
-        image4x5: null,
-        mask4x5: null,
-        _loading4x5: null,
       };
     }
 
@@ -856,7 +596,6 @@ async function loadAndValidateFrames() {
       label,
       src: resolvedUrl,
       thumbSrc,
-      src4x5,
       width: EXPECTED_WIDTH,
       height: EXPECTED_HEIGHT,
       enabled: true,
@@ -865,9 +604,6 @@ async function loadAndValidateFrames() {
       image: null,
       mask: null,
       _loading9x16: null,
-      image4x5: null,
-      mask4x5: null,
-      _loading4x5: null,
     };
   });
 
@@ -915,43 +651,6 @@ async function ensureFrameLoaded(frame) {
   })();
 
   return frame._loading9x16;
-}
-
-/**
- * Lazily load and validate a frame's 4:5 (1080 × 1350) variant on demand.
- */
-async function ensureFrame4x5Loaded(frame) {
-  if (!frame || !frame.src4x5) return null;
-  if (frame.image4x5) return frame.image4x5;
-  if (frame._loading4x5) return frame._loading4x5;
-
-  frame._loading4x5 = (async () => {
-    try {
-      const isFileProtocol = window.location.protocol === 'file:';
-      let inlineDataUrl = null;
-      if (isFileProtocol) {
-        const bundleMap = await loadFileBundle4x5();
-        inlineDataUrl = bundleMap?.[frame.id] || null;
-      }
-      const img = await loadImage(inlineDataUrl || frame.src4x5);
-      if (img.naturalWidth !== EXPECTED_WIDTH || img.naturalHeight !== EXPECTED_HEIGHT_4X5) {
-        return null;
-      }
-      const analysis = analyzeFrameAlpha(img, EXPECTED_WIDTH, EXPECTED_HEIGHT_4X5);
-      if (!analysis.hasAlphaWindow) {
-        return null;
-      }
-      frame.image4x5 = img;
-      frame.mask4x5 = analysis.points;
-      return img;
-    } catch {
-      return null;
-    } finally {
-      frame._loading4x5 = null;
-    }
-  })();
-
-  return frame._loading4x5;
 }
 
 
@@ -1168,7 +867,7 @@ async function loadUserPhoto(file) {
 
 /* ==================== src/app.js ==================== */
 /**
- * HALL OF FAME 2027 — TWIBBON STUDIO
+ * KICK OFF DANASTRA BISA 2027 — TWIBBON STUDIO
  * 3-Step Client-Side Wizard Application
  * Step 01: Choose Your Frame (#/)
  * Step 02: Upload & Customize (#/edit)
@@ -1186,15 +885,9 @@ const state = {
   framesLoaded: false,
   selectedFrameId: null,
   lastEditedFrameId: null,
-  aspectRatio: '9x16', // '9x16' | '4x5'
   photo: null,
   transform: createDefaultTransform(),
-  collageSlots: FRAME_3_SLOTS.map((slot) => ({
-    photo: null,
-    transform: createDefaultSlotTransform(slot),
-  })),
-  activeSlotIndex: 0,
-  badgeText: { line1: '', line2: '' },
+  frame1Text: '',
   coverageOk: false,
   outputBlob: null,
   outputUrl: null,
@@ -1223,8 +916,6 @@ const dom = {
 
   // Step 02
   editorFrameLabel: document.getElementById('editor-frame-label'),
-  btnRatio9x16: document.getElementById('btn-ratio-9x16'),
-  btnRatio4x5: document.getElementById('btn-ratio-4x5'),
   canvasStage: document.getElementById('canvas-stage'),
   editorCanvas: document.getElementById('editor-canvas'),
   stageEmptyOverlay: document.getElementById('stage-empty-overlay'),
@@ -1239,9 +930,6 @@ const dom = {
   btnOpenCamera: document.getElementById('btn-open-camera'),
   uploadError: document.getElementById('upload-error'),
   qualityHint: document.getElementById('quality-hint'),
-  collageSlotBar: document.getElementById('collage-slot-bar'),
-  collageSlotCount: document.getElementById('collage-slot-count'),
-  collageSlotPills: Array.from(document.querySelectorAll('.collage-slot-pill')),
   mobileEditorTabs: Array.from(document.querySelectorAll('[data-editor-tab]')),
   editorPanels: Array.from(document.querySelectorAll('[data-editor-panel]')),
   zoomSlider: document.getElementById('zoom-slider'),
@@ -1250,9 +938,8 @@ const dom = {
   btnZoomIn: document.getElementById('btn-zoom-in'),
   btnFlipX: document.getElementById('btn-flip-x'),
   btnFlipY: document.getElementById('btn-flip-y'),
-  badgeTextBox: document.getElementById('badge-text-box'),
-  inputBadge1: document.getElementById('input-badge-1'),
-  inputBadge2: document.getElementById('input-badge-2'),
+  frame1TextBox: document.getElementById('frame1-text-box'),
+  inputFrame1Text: document.getElementById('input-frame1-text'),
   btnResetPos: document.getElementById('btn-reset-pos'),
   btnEditorShare: document.getElementById('btn-editor-share'),
   exportError: document.getElementById('export-error'),
@@ -1356,131 +1043,35 @@ function setMobileEditorTab(tabName) {
 }
 
 function getActiveDims() {
-  return getCanvasDimensions(state.aspectRatio);
-}
-
-function getActiveCollageSlots() {
-  return state.aspectRatio === '4x5' ? FRAME_3_SLOTS_4X5 : FRAME_3_SLOTS;
+  return getCanvasDimensions();
 }
 
 function getActiveFrameImage(frame) {
-  if (!frame) return null;
-  if (state.aspectRatio === '4x5') {
-    return frame.image4x5 || frame.image;
-  }
-  return frame.image;
-}
-
-function isCollageFrame() {
-  return state.selectedFrameId === 'frame-03';
+  return frame ? frame.image : null;
 }
 
 function getActivePhoto() {
-  if (isCollageFrame()) {
-    return state.collageSlots[state.activeSlotIndex]?.photo || null;
-  }
   return state.photo;
 }
 
 function getActiveTransform() {
-  if (isCollageFrame()) {
-    const slots = getActiveCollageSlots();
-    return state.collageSlots[state.activeSlotIndex]?.transform || createDefaultSlotTransform(slots[0]);
-  }
   return state.transform;
 }
 
-function getFilledCollageCount() {
-  return state.collageSlots.filter((s) => Boolean(s.photo)).length;
+function getActiveFrame1Text() {
+  return state.selectedFrameId === 'frame-01' ? state.frame1Text : '';
 }
 
 function isEditorReadyForExport() {
-  if (isCollageFrame()) {
-    return getFilledCollageCount() === FRAME_3_SLOTS.length;
-  }
   return Boolean(state.photo);
 }
 
 function isPhotoStillReferenced(target) {
-  if (!target) return false;
-  if (state.photo === target) return true;
-  return state.collageSlots.some((s) => s.photo === target);
-}
-
-function getActiveColorBox() {
-  if (state.selectedFrameId !== 'frame-04') return null;
-  return state.aspectRatio === '4x5' ? FRAME_4_COLOR_BOX_4X5 : FRAME_4_COLOR_BOX;
-}
-
-function getActiveBadgeText() {
-  return state.selectedFrameId === 'frame-05' ? state.badgeText : null;
-}
-
-async function setAspectRatio(nextRatio) {
-  const normalized = nextRatio === '4x5' ? '4x5' : '9x16';
-  if (state.aspectRatio === normalized) return;
-  state.aspectRatio = normalized;
-  const is4x5 = normalized === '4x5';
-  const dims = getActiveDims();
-  const activeSlots = getActiveCollageSlots();
-
-  if (dom.btnRatio9x16) {
-    dom.btnRatio9x16.classList.toggle('is-active', !is4x5);
-    dom.btnRatio9x16.setAttribute('aria-pressed', !is4x5 ? 'true' : 'false');
-  }
-  if (dom.btnRatio4x5) {
-    dom.btnRatio4x5.classList.toggle('is-active', is4x5);
-    dom.btnRatio4x5.setAttribute('aria-pressed', is4x5 ? 'true' : 'false');
-  }
-
-  dom.canvasStage.classList.toggle('is-4x5', is4x5);
-  dom.editorCanvas.width = dims.width;
-  dom.editorCanvas.height = dims.height;
-  if (dom.sharePreviewFrame) {
-    dom.sharePreviewFrame.classList.toggle('is-4x5', is4x5);
-  }
-  if (dom.sharePreviewNote) {
-    dom.sharePreviewNote.textContent = is4x5
-      ? 'PNG 1080 × 1350 px (Feed IG 4:5) · Di perangkat iOS, tekan lama gambar untuk menyimpan.'
-      : 'PNG 1080 × 1920 px · Di perangkat iOS, tekan lama gambar untuk menyimpan.';
-  }
-
-  dom.frameGrid.querySelectorAll('.frame-card[data-frame-id]').forEach((card) => {
-    const frame = state.frames.find((f) => f.id === card.dataset.frameId);
-    const media = card.querySelector('.frame-card__media');
-    const img = card.querySelector('.frame-card__img');
-    const sub = card.querySelector('.frame-card__placeholder-sub');
-    if (media) media.classList.toggle('is-4x5', is4x5);
-    if (img && frame) {
-      img.src = is4x5 && frame.src4x5 ? frame.src4x5 : frame.src;
-    }
-    if (sub) {
-      sub.textContent = is4x5 ? '4:5 · 1080 × 1350 px' : '9:16 · 1080 × 1920 px';
-    }
-  });
-
-  state.transform = createDefaultTransform(dims.width, dims.height);
-  state.collageSlots.forEach((slotState, idx) => {
-    slotState.transform = createDefaultSlotTransform(activeSlots[idx]);
-  });
-  revokeOutput();
-
-  const frame = getSelectedFrame();
-  if (is4x5 && frame && !frame.image4x5) {
-    await ensureFrame4x5Loaded(frame);
-  }
-  renderEditorVariants();
-  scheduleCanvasRender();
-  syncEditorControls();
+  return Boolean(target) && state.photo === target;
 }
 
 function safeDisposePhoto(target) {
   if (target && !isPhotoStillReferenced(target)) {
-    if (target._grayCanvas) {
-      target._grayCanvas.width = 0;
-      target._grayCanvas.height = 0;
-      target._grayCanvas = null;
-    }
     if (typeof target.dispose === 'function') {
       target.dispose();
     }
@@ -1488,18 +1079,10 @@ function safeDisposePhoto(target) {
 }
 
 function disposePhoto() {
-  const toDispose = new Set();
-  if (state.photo) toDispose.add(state.photo);
+  if (state.photo && typeof state.photo.dispose === 'function') {
+    state.photo.dispose();
+  }
   state.photo = null;
-  state.collageSlots.forEach((slotState, idx) => {
-    if (slotState.photo) toDispose.add(slotState.photo);
-    slotState.photo = null;
-    slotState.transform = createDefaultSlotTransform(getActiveCollageSlots()[idx]);
-  });
-  state.activeSlotIndex = 0;
-  toDispose.forEach((p) => {
-    if (typeof p.dispose === 'function') p.dispose();
-  });
 }
 
 function setBusy(isBusy, label = '') {
@@ -1915,36 +1498,31 @@ function onEnterEditStep() {
   // If same frame, preserve transform!
   if (state.lastEditedFrameId && state.lastEditedFrameId !== frame.id) {
     const dims = getActiveDims();
-    const activeSlots = getActiveCollageSlots();
-    if (frame.id === 'frame-03' && state.photo && getFilledCollageCount() === 0) {
-      state.collageSlots[0].photo = state.photo;
-      state.collageSlots[0].transform = createDefaultSlotTransform(activeSlots[0]);
-      state.activeSlotIndex = 0;
-    } else if (frame.id !== 'frame-03' && !state.photo) {
-      const firstSlot = state.collageSlots.find((s) => Boolean(s.photo));
-      if (firstSlot) state.photo = firstSlot.photo;
-    }
     state.transform = createDefaultTransform(dims.width, dims.height);
     revokeOutput();
   }
   state.lastEditedFrameId = frame.id;
 
-  if (state.aspectRatio === '4x5' && !frame.image4x5) {
-    ensureFrame4x5Loaded(frame).then(() => {
-      scheduleCanvasRender();
-    });
-  } else if (state.aspectRatio === '9x16' && !frame.image) {
+  if (!frame.image) {
     ensureFrameLoaded(frame).then(() => {
       scheduleCanvasRender();
     });
+  }
+
+  if (frame.id === 'frame-01' && document.fonts && typeof document.fonts.load === 'function') {
+    Promise.all([
+      document.fonts.load('700 44px "MeproExoren"'),
+      document.fonts.load('800 44px "Montserrat"'),
+    ]).then(() => {
+      scheduleCanvasRender();
+    }).catch(() => {});
   }
 
   scheduleCanvasRender();
   renderEditorVariants();
   syncEditorControls();
 
-  const shouldAutoPrompt = isCollageFrame() ? getFilledCollageCount() === 0 : !state.photo;
-  if (shouldAutoPrompt) {
+  if (!state.photo) {
     openPhotoSourceDialog();
   }
 }
@@ -1968,7 +1546,7 @@ function renderEditorVariants() {
 
     if (isReady) {
       const img = document.createElement('img');
-      img.src = state.aspectRatio === '4x5' && frame.src4x5 ? frame.src4x5 : (frame.thumbSrc || frame.src);
+      img.src = frame.thumbSrc || frame.src;
       img.alt = frame.label;
       img.className = 'variant-thumb__img';
       img.decoding = 'async';
@@ -2128,59 +1706,27 @@ function performCanvasRender() {
 
   const dims = getActiveDims();
   const frameImg = getActiveFrameImage(frame);
-  const slotDefs = getActiveCollageSlots();
 
-  if (isCollageFrame()) {
-    renderCollageComposition(editorCtx, state.collageSlots, frameImg, state.activeSlotIndex, true, slotDefs, dims);
-  } else if (getActiveColorBox()) {
-    renderSplitColorComposition(editorCtx, state.photo, frameImg, state.transform, getActiveColorBox(), null, dims);
-  } else {
-    renderComposition(editorCtx, state.photo, frameImg, state.transform, getActiveBadgeText(), dims);
-  }
+  renderComposition(editorCtx, state.photo, frameImg, state.transform, getActiveFrame1Text(), dims);
 
   dom.btnDownloadHd.disabled = !isEditorReadyForExport() || state.busy;
 }
 
 function syncEditorControls() {
-  const collage = isCollageFrame();
   const activePhoto = getActivePhoto();
   const activeTransform = getActiveTransform();
   const hasPhoto = Boolean(activePhoto);
   const allReady = isEditorReadyForExport();
   const controlsDisabled = !hasPhoto || state.busy;
 
-  if (dom.collageSlotBar) {
-    dom.collageSlotBar.hidden = !collage;
-  }
-  if (collage) {
-    const filled = getFilledCollageCount();
-    if (dom.collageSlotCount) {
-      dom.collageSlotCount.textContent = `${filled}/${FRAME_3_SLOTS.length} terisi`;
-    }
-    dom.collageSlotPills.forEach((pill) => {
-      const idx = Number(pill.dataset.slotIndex);
-      const isSelected = idx === state.activeSlotIndex;
-      const isFilled = Boolean(state.collageSlots[idx]?.photo);
-      pill.classList.toggle('is-active', isSelected);
-      pill.classList.toggle('is-filled', isFilled);
-      pill.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-    });
-  }
-
-  dom.stageEmptyOverlay.hidden = collage || hasPhoto;
-  dom.canvasStage.classList.toggle('has-photo', hasPhoto || collage);
+  dom.stageEmptyOverlay.hidden = hasPhoto;
+  dom.canvasStage.classList.toggle('has-photo', hasPhoto);
   dom.btnUploadPhoto.disabled = state.busy;
   dom.btnOpenCamera.disabled = state.busy;
-  const activeSlotLabel = collage ? FRAME_3_SLOTS[state.activeSlotIndex].label : 'Foto';
-  dom.btnUploadLabel.textContent = hasPhoto
-    ? collage ? `Ganti ${activeSlotLabel}` : 'Ganti Foto'
-    : collage ? `Upload ${activeSlotLabel}` : 'Upload Foto';
+  dom.btnUploadLabel.textContent = hasPhoto ? 'Ganti Foto' : 'Upload Foto';
 
-  dom.editorStageHint.hidden = !(hasPhoto || collage);
-  if (collage && !allReady) {
-    const filled = getFilledCollageCount();
-    dom.editorStageHint.textContent = `Pilih ${FRAME_3_SLOTS.length - filled} foto lagi (${filled}/4) · Klik kotak di preview`;
-  } else if (hasPhoto) {
+  dom.editorStageHint.hidden = !hasPhoto;
+  if (hasPhoto) {
     dom.editorStageHint.textContent = 'Geser atau cubit foto agar pas dengan frame.';
   }
 
@@ -2213,9 +1759,9 @@ function syncEditorControls() {
     dom.btnFlipY.setAttribute('aria-pressed', fy ? 'true' : 'false');
   }
 
-  // Frame 5 editable badge text box
-  if (dom.badgeTextBox) {
-    dom.badgeTextBox.hidden = state.selectedFrameId !== 'frame-05';
+  // Frame 1 editable pill text
+  if (dom.frame1TextBox) {
+    dom.frame1TextBox.hidden = state.selectedFrameId !== 'frame-01';
   }
 
   // Reset & Share UI
@@ -2230,19 +1776,10 @@ function syncEditorControls() {
 }
 
 function updateTransform(partial) {
-  if (isCollageFrame()) {
-    const slotState = state.collageSlots[state.activeSlotIndex];
-    if (!slotState) return;
-    slotState.transform = clampTransform({
-      ...slotState.transform,
-      ...partial,
-    });
-  } else {
-    state.transform = clampTransform({
-      ...state.transform,
-      ...partial,
-    });
-  }
+  state.transform = clampTransform({
+    ...state.transform,
+    ...partial,
+  });
   // Changing photo position invalidates any previously exported blob
   revokeOutput();
   dom.exportError.hidden = true;
@@ -2270,7 +1807,7 @@ function renderEditorVariants() {
 
     if (isReady) {
       const img = document.createElement('img');
-      img.src = state.aspectRatio === '4x5' && frame.src4x5 ? frame.src4x5 : (frame.thumbSrc || frame.src);
+      img.src = frame.thumbSrc || frame.src;
       img.alt = frame.label;
       img.className = 'variant-thumb__img';
       img.decoding = 'async';
@@ -2418,13 +1955,7 @@ async function captureFromCamera() {
 
 function resetPhotoTransform() {
   const dims = getActiveDims();
-  const activeSlots = getActiveCollageSlots();
-  if (isCollageFrame()) {
-    const idx = state.activeSlotIndex;
-    state.collageSlots[idx].transform = createDefaultSlotTransform(activeSlots[idx]);
-  } else {
-    state.transform = createDefaultTransform(dims.width, dims.height);
-  }
+  state.transform = createDefaultTransform(dims.width, dims.height);
   revokeOutput();
   dom.exportError.hidden = true;
   scheduleCanvasRender();
@@ -2451,7 +1982,7 @@ function renderEditorVariants() {
 
     if (isReady) {
       const img = document.createElement('img');
-      img.src = state.aspectRatio === '4x5' && frame.src4x5 ? frame.src4x5 : (frame.thumbSrc || frame.src);
+      img.src = frame.thumbSrc || frame.src;
       img.alt = frame.label;
       img.className = 'variant-thumb__img';
       img.decoding = 'async';
@@ -2607,23 +2138,11 @@ async function processSelectedPhotoFile(file) {
   try {
     const decoded = await loadUserPhoto(file);
     revokeOutput();
-    if (isCollageFrame()) {
-      const idx = state.activeSlotIndex;
-      const prevPhoto = state.collageSlots[idx].photo;
-      state.collageSlots[idx].photo = decoded;
-      state.collageSlots[idx].transform = createDefaultSlotTransform(getActiveCollageSlots()[idx]);
-      safeDisposePhoto(prevPhoto);
-      const nextEmpty = state.collageSlots.findIndex((s) => !s.photo);
-      if (nextEmpty !== -1) {
-        state.activeSlotIndex = nextEmpty;
-      }
-    } else {
-      const dims = getActiveDims();
-      const prevPhoto = state.photo;
-      state.photo = decoded;
-      state.transform = createDefaultTransform(dims.width, dims.height);
-      safeDisposePhoto(prevPhoto);
-    }
+    const dims = getActiveDims();
+    const prevPhoto = state.photo;
+    state.photo = decoded;
+    state.transform = createDefaultTransform(dims.width, dims.height);
+    safeDisposePhoto(prevPhoto);
     performCanvasRender();
     if (isEditorReadyForExport()) {
       setMobileEditorTab('adjust');
@@ -2648,34 +2167,10 @@ async function handlePhotoFileChange(event) {
   await processSelectedPhotoFile(file);
 }
 
-/* Pointer Events: Smooth Drag + 2-Finger Pinch Zoom + Frame 3 Slot Selection */
+/* Pointer Events: Smooth Drag + 2-Finger Pinch Zoom */
 function handleStagePointerDown(event) {
   if (state.busy) return;
   if (event.button !== 0 && event.pointerType === 'mouse') return;
-
-  if (isCollageFrame()) {
-    const rect = dom.canvasStage.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0) {
-      const dims = getActiveDims();
-      const activeSlots = getActiveCollageSlots();
-      const cx = ((event.clientX - rect.left) / rect.width) * dims.width;
-      const cy = ((event.clientY - rect.top) / rect.height) * dims.height;
-      const hitIdx = activeSlots.findIndex(
-        (s) => cx >= s.x && cx <= s.x + s.width && cy >= s.y && cy <= s.y + s.height,
-      );
-      if (hitIdx !== -1 && hitIdx !== state.activeSlotIndex) {
-        state.activeSlotIndex = hitIdx;
-        scheduleCanvasRender();
-        syncEditorControls();
-      }
-      const targetIdx = hitIdx !== -1 ? hitIdx : state.activeSlotIndex;
-      if (!state.collageSlots[targetIdx]?.photo) {
-        event.preventDefault();
-        openPhotoSourceDialog();
-        return;
-      }
-    }
-  }
 
   const activePhoto = getActivePhoto();
   const activeTransform = getActiveTransform();
@@ -2846,29 +2341,22 @@ async function handleExportAndDownload() {
   setBusy(true, 'Menyiapkan Twibbon HD...');
 
   try {
-    if (state.aspectRatio === '4x5' && !frame.image4x5) {
-      await ensureFrame4x5Loaded(frame);
-    } else if (state.aspectRatio === '9x16' && !frame.image) {
+    if (!frame.image) {
       await ensureFrameLoaded(frame);
     }
-    const source = isCollageFrame() ? state.collageSlots : state.photo;
-    const colorBox = getActiveColorBox();
-    const badgeText = getActiveBadgeText();
     const dims = getActiveDims();
-    const slotDefs = getActiveCollageSlots();
     const frameImg = getActiveFrameImage(frame);
     let blob;
     try {
       // Synchronous export keeps iOS user gesture alive for direct download
-      blob = exportCompositionPngSync(source, frameImg, state.transform, colorBox, badgeText, dims, slotDefs);
+      blob = exportCompositionPngSync(state.photo, frameImg, state.transform, getActiveFrame1Text(), dims);
     } catch {
-      blob = await exportCompositionPng(source, frameImg, state.transform, colorBox, badgeText, dims, slotDefs);
+      blob = await exportCompositionPng(state.photo, frameImg, state.transform, getActiveFrame1Text(), dims);
     }
     revokeOutput();
 
     const safeFrameId = frame.id.replace(/[^a-zA-Z0-9_-]/g, '');
-    const ratioSuffix = state.aspectRatio === '4x5' ? '-4x5' : '';
-    const filename = `HOF-2027-${safeFrameId || 'frame'}${ratioSuffix}.png`;
+    const filename = `DANASTRA-BISA-2027-${safeFrameId || 'frame'}.png`;
     const objectUrl = URL.createObjectURL(blob);
 
     state.outputBlob = blob;
@@ -2925,7 +2413,7 @@ function onEnterShareStep() {
   let canNativeShare = false;
   if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && typeof File === 'function') {
     try {
-      const shareFile = new File([state.outputBlob], state.outputFilename || 'HOF-2027.png', {
+      const shareFile = new File([state.outputBlob], state.outputFilename || 'DANASTRA-BISA-2027.png', {
         type: 'image/png',
       });
       canNativeShare = navigator.canShare({ files: [shareFile] });
@@ -2982,33 +2470,27 @@ async function handleEditorShare() {
 
   try {
     if (!state.outputBlob) {
-      if (state.aspectRatio === '4x5' && !frame.image4x5) {
-        await ensureFrame4x5Loaded(frame);
-      } else if (state.aspectRatio === '9x16' && !frame.image) {
+      if (!frame.image) {
         await ensureFrameLoaded(frame);
       }
       const dims = getActiveDims();
-      const slotDefs = getActiveCollageSlots();
       const frameImg = getActiveFrameImage(frame);
       const blob = await exportCompositionPng(
-        isCollageFrame() ? state.collageSlots : state.photo,
+        state.photo,
         frameImg,
         state.transform,
-        getActiveColorBox(),
-        getActiveBadgeText(),
+        getActiveFrame1Text(),
         dims,
-        slotDefs,
       );
       revokeOutput();
       const safeFrameId = frame.id.replace(/[^a-zA-Z0-9_-]/g, '');
-      const ratioSuffix = state.aspectRatio === '4x5' ? '-4x5' : '';
       state.outputBlob = blob;
       state.outputUrl = URL.createObjectURL(blob);
-      state.outputFilename = `HOF-2027-${safeFrameId}${ratioSuffix}.png`;
+      state.outputFilename = `DANASTRA-BISA-2027-${safeFrameId}.png`;
     }
 
     dom.sharePreviewImg.src = state.outputUrl;
-    const file = new File([state.outputBlob], state.outputFilename || 'HOF-2027.png', {
+    const file = new File([state.outputBlob], state.outputFilename || 'DANASTRA-BISA-2027.png', {
       type: 'image/png',
     });
 
@@ -3018,8 +2500,8 @@ async function handleEditorShare() {
     ) {
       try {
         await navigator.share({
-          title: 'Hall of Fame 2027 — Twibbon Studio',
-          text: `I'M READY FOR HALL OF FAME 2027! ${INSTAGRAM_HANDLE}`,
+          title: 'KICK OFF DANASTRA BISA 2027 — Twibbon Studio',
+          text: `SATU SEMANGAT, SATU TUJUAN, BISA! DANASTRA BISA! ${INSTAGRAM_HANDLE}`,
           files: [file],
         });
         return;
@@ -3047,12 +2529,12 @@ async function handleNativeShare() {
   dom.shareFeedback.textContent = '';
 
   try {
-    const file = new File([state.outputBlob], state.outputFilename || 'HOF-2027.png', {
+    const file = new File([state.outputBlob], state.outputFilename || 'DANASTRA-BISA-2027.png', {
       type: 'image/png',
     });
     await navigator.share({
-      title: 'Hall of Fame 2027 — Twibbon Studio',
-      text: `I'M READY FOR HALL OF FAME 2027! ${INSTAGRAM_HANDLE}`,
+      title: 'KICK OFF DANASTRA BISA 2027 — Twibbon Studio',
+      text: `SATU SEMANGAT, SATU TUJUAN, BISA! DANASTRA BISA! ${INSTAGRAM_HANDLE}`,
       files: [file],
     });
   } catch (err) {
@@ -3076,9 +2558,8 @@ function handleStartOver() {
   state.lastEditedFrameId = null;
   const dims = getActiveDims();
   state.transform = createDefaultTransform(dims.width, dims.height);
-  state.badgeText = { line1: '', line2: '' };
-  if (dom.inputBadge1) dom.inputBadge1.value = '';
-  if (dom.inputBadge2) dom.inputBadge2.value = '';
+  state.frame1Text = '';
+  if (dom.inputFrame1Text) dom.inputFrame1Text.value = '';
   state.coverageOk = false;
   dom.uploadError.hidden = true;
   dom.exportError.hidden = true;
@@ -3095,14 +2576,6 @@ function handleStartOver() {
 function bindEvents() {
   // Global notice close
   dom.noticeClose.addEventListener('click', hideNotice);
-
-  // Optional 9:16 / 4:5 ratio icon buttons in Step 02
-  dom.btnRatio9x16?.addEventListener('click', () => {
-    if (!state.busy) setAspectRatio('9x16');
-  });
-  dom.btnRatio4x5?.addEventListener('click', () => {
-    if (!state.busy) setAspectRatio('4x5');
-  });
 
   // Stepper back-navigation for completed steps
   dom.stepper.addEventListener('click', (event) => {
@@ -3268,21 +2741,6 @@ function bindEvents() {
     });
   });
 
-  // Step 02: Collage slot selector pills (Frame 3)
-  dom.collageSlotPills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      if (state.busy || !isCollageFrame()) return;
-      const idx = Number(pill.dataset.slotIndex);
-      if (Number.isNaN(idx)) return;
-      state.activeSlotIndex = idx;
-      scheduleCanvasRender();
-      syncEditorControls();
-      if (!state.collageSlots[idx]?.photo) {
-        openPhotoSourceDialog();
-      }
-    });
-  });
-
   // Step 02: Zoom
   dom.zoomSlider.addEventListener('input', () => {
     if (!getActivePhoto() || state.busy) return;
@@ -3307,15 +2765,12 @@ function bindEvents() {
     updateTransform({ flipY: !getActiveTransform().flipY });
   });
 
-  // Step 02: Frame 5 editable badge text
-  const handleBadgeInput = () => {
-    state.badgeText.line1 = dom.inputBadge1?.value || '';
-    state.badgeText.line2 = dom.inputBadge2?.value || '';
+  // Step 02: Frame 1 editable pill text
+  dom.inputFrame1Text?.addEventListener('input', () => {
+    state.frame1Text = dom.inputFrame1Text?.value || '';
     revokeOutput();
     scheduleCanvasRender();
-  };
-  dom.inputBadge1?.addEventListener('input', handleBadgeInput);
-  dom.inputBadge2?.addEventListener('input', handleBadgeInput);
+  });
 
   dom.btnResetPos.addEventListener('click', () => {
     if (getActivePhoto() && !state.busy) resetPhotoTransform();

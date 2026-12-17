@@ -1,8 +1,8 @@
 {
-  "name": "hof-2027-twibbon-studio",
+  "name": "kick-off-danastra-bisa-2027-twibbon",
   "version": "1.0.0",
   "private": true,
-  "description": "Hall of Fame 2027 — Twibbon Studio (DANASTRA)",
+  "description": "KICK OFF DANASTRA BISA 2027 — Twibbon Studio (DANASTRA)",
   "type": "module",
   "scripts": {
     "start": "node scripts/dev-server.mjs",

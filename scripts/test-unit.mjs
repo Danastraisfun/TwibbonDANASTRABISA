@@ -8,16 +8,12 @@ import path from 'node:path';
 import {
   CANVAS_WIDTH,
   CANVAS_HEIGHT,
-  CANVAS_HEIGHT_4X5,
-  FRAME_3_SLOTS,
-  FRAME_3_SLOTS_4X5,
+  FRAME_1_TEXT_BOX,
   createDefaultTransform,
-  createDefaultSlotTransform,
   clamp,
   clampTransform,
   normalizeRotationDeg,
   getPhotoScale,
-  getSlotPhotoScale,
   checkPhotoCoverage,
 } from '../src/canvas-engine.js';
 
@@ -28,7 +24,6 @@ console.log('\n[Unit Tests] Canvas Engine & Asset Integrity');
 // 1. Canvas dimensions & clamping
 assert.equal(CANVAS_WIDTH, 1080);
 assert.equal(CANVAS_HEIGHT, 1920);
-assert.equal(CANVAS_HEIGHT_4X5, 1350);
 assert.equal(clamp(NaN, 0, 10), 0);
 assert.equal(clamp(50, 0, 10), 10);
 assert.equal(clamp(-5, 0, 10), 0);
@@ -51,41 +46,28 @@ assert.deepEqual(defT, { x: 540, y: 960, zoom: 1, rotationDeg: 0, flipX: false, 
 assert.equal(checkPhotoCoverage(photo, null, defT).covered, true);
 assert.equal(checkPhotoCoverage(photo, null, { ...defT, zoom: 0.5 }).covered, false);
 
-// 3. Frame 3 4-slot collage bounds
-assert.equal(FRAME_3_SLOTS.length, 4);
-for (const slot of FRAME_3_SLOTS) {
-  assert.ok(slot.x >= 0 && slot.y >= 0);
-  assert.ok(slot.x + slot.width <= CANVAS_WIDTH);
-  assert.ok(slot.y + slot.height <= CANVAS_HEIGHT);
-  const st = createDefaultSlotTransform(slot);
-  assert.equal(st.x, slot.x + slot.width / 2);
-  assert.equal(st.y, slot.y + slot.height / 2);
-  assert.ok(getSlotPhotoScale(photo, slot, 1) >= Math.max(slot.width / photo.width, slot.height / photo.height));
-}
-
-// 4. Static HTML, config, and asset references
+// 3. Static HTML, config, and asset references
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-assert.ok(html.includes('<title>Twibbon | DANASTRA HOF2027</title>'), 'Title should be Twibbon | DANASTRA HOF2027');
-assert.ok(fs.existsSync(path.join(ROOT, 'assets/branding/favicon-hof-white.png')), 'White HOF favicon exists');
-assert.ok(fs.existsSync(path.join(ROOT, 'assets/decorations/17_scenic_kiri_bawah.png')), 'Sidebar scenic asset exists');
+assert.ok(
+  html.includes('<title>Twibbon | KICK OFF DANASTRA BISA 2027</title>'),
+  'Title should be Twibbon | KICK OFF DANASTRA BISA 2027',
+);
+assert.ok(fs.existsSync(path.join(ROOT, 'assets/branding/favicon-danastra-bisa.png')), 'DANASTRA BISA favicon exists');
+assert.ok(fs.existsSync(path.join(ROOT, 'assets/branding/logo-danastra-bisa-2027.png')), 'DANASTRA BISA logo exists');
+assert.ok(fs.existsSync(path.join(ROOT, 'assets/fonts/MeproExorenTrialRegular.ttf')), 'MeproExoren font exists');
+assert.ok(FRAME_1_TEXT_BOX.x > 0 && FRAME_1_TEXT_BOX.y > 1400 && FRAME_1_TEXT_BOX.maxWidth > 300, 'Frame 1 text box bounds valid');
 assert.ok(fs.existsSync(path.join(ROOT, 'src/bundle.js')), 'Built classic bundle exists');
+assert.ok(fs.existsSync(path.join(ROOT, 'src/bundle-9x16.js')), 'Built 9:16 bundle exists');
 
 const framesCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/frames.json'), 'utf8'));
-assert.equal(framesCfg.length, 5);
+assert.equal(framesCfg.length, 4);
 for (const f of framesCfg) {
   const rel = f.src.replace(/^\.\//, '');
   assert.ok(fs.existsSync(path.join(ROOT, rel)), `Frame asset exists: ${rel}`);
-  if (f.src4x5) {
-    const rel4 = f.src4x5.replace(/^\.\//, '');
-    assert.ok(fs.existsSync(path.join(ROOT, rel4)), `Frame 4:5 asset exists: ${rel4}`);
+  if (f.thumb) {
+    const relThumb = f.thumb.replace(/^\.\//, '');
+    assert.ok(fs.existsSync(path.join(ROOT, relThumb)), `Frame thumb exists: ${relThumb}`);
   }
-}
-
-assert.equal(FRAME_3_SLOTS_4X5.length, 4);
-for (const slot of FRAME_3_SLOTS_4X5) {
-  assert.ok(slot.x >= 0 && slot.y >= 0);
-  assert.ok(slot.x + slot.width <= CANVAS_WIDTH);
-  assert.ok(slot.y + slot.height <= CANVAS_HEIGHT_4X5);
 }
 
 console.log('PASS: All unit & static integrity assertions passed!\n');

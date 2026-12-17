@@ -7,15 +7,13 @@
  * - genuine alpha transparency + primary photo window mask extraction
  */
 
-import { CANVAS_WIDTH, CANVAS_HEIGHT, CANVAS_HEIGHT_4X5, MASK_SCALE } from './canvas-engine.js';
+import { CANVAS_WIDTH, CANVAS_HEIGHT, MASK_SCALE } from './canvas-engine.js';
 
 const EXPECTED_WIDTH = CANVAS_WIDTH;
 const EXPECTED_HEIGHT = CANVAS_HEIGHT;
-const EXPECTED_HEIGHT_4X5 = CANVAS_HEIGHT_4X5;
 const MIN_TRANSPARENT_RATIO = 0.03; // At least 3% genuine transparent area for a photo window
 
 let fileBundle9x16Promise = null;
-let fileBundle4x5Promise = null;
 
 function loadFileBundle9x16() {
   if (typeof window !== 'undefined' && window.FILE_PROTOCOL_FRAMES) {
@@ -32,27 +30,11 @@ function loadFileBundle9x16() {
   return fileBundle9x16Promise;
 }
 
-function loadFileBundle4x5() {
-  if (typeof window !== 'undefined' && window.FILE_PROTOCOL_FRAMES_4X5) {
-    return Promise.resolve(window.FILE_PROTOCOL_FRAMES_4X5);
-  }
-  if (fileBundle4x5Promise) return fileBundle4x5Promise;
-  fileBundle4x5Promise = new Promise((resolve) => {
-    const script = document.createElement('script');
-    script.src = './src/bundle-4x5.js';
-    script.onload = () => resolve(window.FILE_PROTOCOL_FRAMES_4X5 || {});
-    script.onerror = () => resolve({});
-    document.head.appendChild(script);
-  });
-  return fileBundle4x5Promise;
-}
-
 const FALLBACK_SLOTS = [
-  { id: 'frame-05', label: 'Frame 1', src: './assets/frames/frame-05.png', thumb: './assets/frames/thumbs/frame-05.webp', src4x5: './assets/frames/4x5/frame-05.png', width: 1080, height: 1920, enabled: true },
-  { id: 'frame-01', label: 'Frame 2', src: './assets/frames/frame-01.png', thumb: './assets/frames/thumbs/frame-01.webp', src4x5: './assets/frames/4x5/frame-01.png', width: 1080, height: 1920, enabled: true },
-  { id: 'frame-02', label: 'Frame 3', src: './assets/frames/frame-02.png', thumb: './assets/frames/thumbs/frame-02.webp', src4x5: './assets/frames/4x5/frame-02.png', width: 1080, height: 1920, enabled: true },
-  { id: 'frame-03', label: 'Frame 4', src: './assets/frames/frame-03.png', thumb: './assets/frames/thumbs/frame-03.webp', src4x5: './assets/frames/4x5/frame-03.png', width: 1080, height: 1920, enabled: true },
-  { id: 'frame-04', label: 'Frame 5', src: './assets/frames/frame-04.png', thumb: './assets/frames/thumbs/frame-04.webp', src4x5: './assets/frames/4x5/frame-04.png', width: 1080, height: 1920, enabled: true },
+  { id: 'frame-01', label: 'Frame 1', src: './assets/frames/frame-01.png', thumb: './assets/frames/thumbs/frame-01.webp', width: 1080, height: 1920, enabled: true },
+  { id: 'frame-02', label: 'Frame 2', src: './assets/frames/frame-02.png', thumb: './assets/frames/thumbs/frame-02.webp', width: 1080, height: 1920, enabled: true },
+  { id: 'frame-03', label: 'Frame 3', src: './assets/frames/frame-03.png', thumb: './assets/frames/thumbs/frame-03.webp', width: 1080, height: 1920, enabled: true },
+  { id: 'frame-04', label: 'Frame 4', src: './assets/frames/frame-04.png', thumb: './assets/frames/thumbs/frame-04.webp', width: 1080, height: 1920, enabled: true },
 ];
 
 /**
@@ -279,8 +261,6 @@ export async function loadAndValidateFrames() {
       typeof item?.label === 'string' && item.label.trim() ? item.label.trim() : `Frame ${index + 1}`;
     const src = typeof item?.src === 'string' ? item.src.trim() : '';
     const rawThumb = typeof item?.thumb === 'string' ? item.thumb.trim() : '';
-    const rawSrc4x5 = typeof item?.src4x5 === 'string' ? item.src4x5.trim() : '';
-    const src4x5 = rawSrc4x5 ? resolveAssetUrl(rawSrc4x5) : '';
     const width = Number(item?.width) || EXPECTED_WIDTH;
     const height = Number(item?.height) || EXPECTED_HEIGHT;
     const enabled = item?.enabled !== false;
@@ -291,7 +271,6 @@ export async function loadAndValidateFrames() {
         label,
         src,
         thumbSrc: '',
-        src4x5,
         width,
         height,
         enabled: false,
@@ -300,9 +279,6 @@ export async function loadAndValidateFrames() {
         image: null,
         mask: null,
         _loading9x16: null,
-        image4x5: null,
-        mask4x5: null,
-        _loading4x5: null,
       };
     }
 
@@ -314,7 +290,6 @@ export async function loadAndValidateFrames() {
       label,
       src: resolvedUrl,
       thumbSrc,
-      src4x5,
       width: EXPECTED_WIDTH,
       height: EXPECTED_HEIGHT,
       enabled: true,
@@ -323,9 +298,6 @@ export async function loadAndValidateFrames() {
       image: null,
       mask: null,
       _loading9x16: null,
-      image4x5: null,
-      mask4x5: null,
-      _loading4x5: null,
     };
   });
 
@@ -373,41 +345,4 @@ export async function ensureFrameLoaded(frame) {
   })();
 
   return frame._loading9x16;
-}
-
-/**
- * Lazily load and validate a frame's 4:5 (1080 × 1350) variant on demand.
- */
-export async function ensureFrame4x5Loaded(frame) {
-  if (!frame || !frame.src4x5) return null;
-  if (frame.image4x5) return frame.image4x5;
-  if (frame._loading4x5) return frame._loading4x5;
-
-  frame._loading4x5 = (async () => {
-    try {
-      const isFileProtocol = window.location.protocol === 'file:';
-      let inlineDataUrl = null;
-      if (isFileProtocol) {
-        const bundleMap = await loadFileBundle4x5();
-        inlineDataUrl = bundleMap?.[frame.id] || null;
-      }
-      const img = await loadImage(inlineDataUrl || frame.src4x5);
-      if (img.naturalWidth !== EXPECTED_WIDTH || img.naturalHeight !== EXPECTED_HEIGHT_4X5) {
-        return null;
-      }
-      const analysis = analyzeFrameAlpha(img, EXPECTED_WIDTH, EXPECTED_HEIGHT_4X5);
-      if (!analysis.hasAlphaWindow) {
-        return null;
-      }
-      frame.image4x5 = img;
-      frame.mask4x5 = analysis.points;
-      return img;
-    } catch {
-      return null;
-    } finally {
-      frame._loading4x5 = null;
-    }
-  })();
-
-  return frame._loading4x5;
 }
