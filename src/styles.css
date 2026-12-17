@@ -187,7 +187,7 @@ button {
 .heritage-checkerboard {
   position: relative;
   z-index: 6;
-  height: 5px;
+  height: 3px;
   width: 100%;
   flex-shrink: 0;
   background: linear-gradient(90deg, #00a8ff 0%, #0a49b8 35%, #ff7a00 70%, #ffb400 100%);
@@ -200,7 +200,7 @@ button {
     radial-gradient(ellipse at 72% 110%, rgba(255, 138, 0, 0.32) 0%, transparent 45%),
     radial-gradient(ellipse at 65% 20%, rgba(0, 168, 255, 0.25) 0%, transparent 50%),
     linear-gradient(105deg, #021440 0%, #072f82 55%, #031a52 100%);
-  border-bottom: 2.5px solid #ffb400;
+  border-bottom: 1.5px solid #ffb400;
   box-shadow: 0 4px 16px rgba(2, 14, 48, 0.28);
 }
 
@@ -2509,8 +2509,7 @@ button {
 /* Tablet & Mobile (< 960px): collapse sidebar cleanly */
 @media (max-width: 959px) {
   .heritage-checkerboard {
-    height: 10px;
-    background-size: auto 10px;
+    height: 3px;
   }
 
   .topbar__inner {
